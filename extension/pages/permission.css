@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+body { padding-bottom: 96px; }
+.host { font-size: 18px; font-weight: 700; }
+.shot { position: relative; display: block; width: fit-content; max-width: 100%; margin: 4px auto 12px; }
+.shot img { display: block; max-width: 100%; max-height: 300px; border: 1px solid var(--border); }
+.marker { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  border: 3px solid #e5243b; background: rgba(229,36,59,.25); box-shadow: 0 0 0 2px #fff; }
+.marker.start { border-color: #1768d6; background: rgba(23,104,214,.25); }
+footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--border); }
+#countdown { margin-right: auto; }
+kbd { font-size: 11px; opacity: .75; }
+.thumb { display: block; max-width: 240px; max-height: 160px; border: 1px solid var(--border); }

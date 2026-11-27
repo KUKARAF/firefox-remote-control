@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Remote Control for Firefox: settings</title>
+  <link rel="stylesheet" href="../pages/common.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>Remote Control for Firefox</h1>
+  <nav>
+    <a href="#litellm">LiteLLM</a><a href="#gateway">MCP gateway</a><a href="#bridge">Remote control</a>
+    <a href="#safety">Safety</a><a href="#permissions">Site permissions</a><a href="#blocklist">Block list</a>
+    <a href="../automations/ui/manage.html">Shortcuts and schedules</a>
+  </nav>
+  <p id="load-error" class="warning" hidden></p>
+
+  <section id="host-access" class="warning" hidden>
+    <strong>Access to websites is missing.</strong> The agent cannot read pages or take screenshots
+    without access to all sites.
+    <div class="row"><button id="grant-access" type="button" class="primary">Grant access to all sites</button>
+      <span id="grant-status"></span></div>
+  </section>
+
+  <section id="litellm" class="card">
+    <h2>LiteLLM proxy</h2>
+    <p class="muted">The sidebar agent sends your messages, page text and screenshots to this proxy,
+      which passes them to the model provider it is configured with. Use <code>https:</code>;
+      plain <code>http:</code> is accepted only for this computer. A virtual key with limited models
+      and budget is safer than the master key. The key is stored unencrypted in this Firefox profile.</p>
+    <form data-form="litellm">
+      <label for="litellmUrl">Proxy address</label>
+      <input id="litellmUrl" type="url" placeholder="https://litellm.example.com" autocomplete="off">
+      <label for="litellmKey">API key</label>
+      <input id="litellmKey" type="password" autocomplete="off">
+      <label for="model">Model (a name from your proxy's model list)</label>
+      <input id="model" type="text" list="models" autocomplete="off">
+      <label for="smallModel">Small, fast model for searches and titles (optional)</label>
+      <input id="smallModel" type="text" list="models" autocomplete="off">
+      <datalist id="models"></datalist>
+      <label class="check"><input id="modelSupportsVision" type="checkbox"> The model accepts images (needed for screenshots)</label>
+      <label for="contextWindow">Context window (tokens)</label>
+      <input id="contextWindow" type="number" min="1000" step="1">
+      <label for="maxAgentSteps">Most steps in one run</label>
+      <input id="maxAgentSteps" type="number" min="1" max="1000" step="1">
+      <label for="systemPromptExtra">Extra instructions for the agent (optional)</label>
+      <textarea id="systemPromptExtra"></textarea>
+      <div class="row"><button class="primary" type="submit">Save</button>
+        <button id="test-litellm" type="button">Test connection</button>
+        <span data-status role="status"></span></div>
+    </form>
+  </section>
+
+  <section id="gateway" class="card">
+    <h2>Tools from the LiteLLM MCP gateway</h2>
+    <p class="muted">Lets the sidebar agent also use MCP servers that your proxy offers to your key.
+      These tools run on the server side: this extension's site permissions and block list do not
+      apply to them. The agent runs each call itself, so image results are kept. Keep
+      <code>firefox_bridge</code> excluded, because the agent already has the browser tools.</p>
+    <form data-form="gateway">
+      <label class="check"><input id="mcpGatewayEnabled" type="checkbox"> Use gateway tools in the sidebar</label>
+      <label for="mcpGatewayServers">Servers to use, one name or ID per line (empty means all)</label>
+      <textarea id="mcpGatewayServers"></textarea>
+      <label for="mcpGatewayExcludeServers">Servers to leave out</label>
+      <textarea id="mcpGatewayExcludeServers"></textarea>
+      <div class="row"><button class="primary" type="submit">Save</button>
+        <button id="test-gateway" type="button">List available servers</button>
+        <span data-status role="status"></span></div>
+    </form>
+  </section>
+
+  <section id="bridge" class="card">
+    <h2>Remote control through the bridge</h2>
+    <div class="warning">Anyone who can use the bridge, including everyone your LiteLLM proxy lets
+      reach it, can drive this browser with your signed-in sessions. Share access with nobody you
+      would not hand this browser to.</div>
+    <p class="muted">Run <code>firefox_bridge.py</code>, then enter its WebSocket address and the
+      extension token here. To use it from LiteLLM, add the bridge's <code>/mcp</code> address under
+      <code>mcp_servers</code> with the key <code>firefox_bridge</code> (no hyphen), bearer
+      authentication with the separate MCP token, and leave <code>allow_all_keys</code> off. LiteLLM
+      must be able to reach the bridge; away from this computer that needs TLS or a private tunnel.</p>
+    <form data-form="bridge">
+      <label class="check"><input id="bridgeEnabled" type="checkbox"> Enable remote control</label>
+      <label for="bridgeUrl">Bridge address</label>
+      <input id="bridgeUrl" type="text" placeholder="ws://127.0.0.1:8765/ws" autocomplete="off">
+      <label for="bridgeToken">Extension token</label>
+      <input id="bridgeToken" type="password" autocomplete="off">
+      <label for="browserName">Name for this browser (optional)</label>
+      <input id="browserName" type="text" maxlength="80">
+      <div class="row"><button class="primary" type="submit">Save</button><span data-status role="status"></span></div>
+    </form>
+    <p>Status: <strong id="bridge-state">unknown</strong> <span id="bridge-error" class="error untrusted"></span></p>
+    <div class="row"><button id="bridge-connect" type="button">Connect</button>
+      <button id="bridge-disconnect" type="button" class="danger">Disconnect</button></div>
+  </section>
+
+  <section id="safety" class="card">
+    <h2>Safety</h2>
+    <p class="muted">The agent can make mistakes, and text on a web page can try to give it orders.
+      Do not leave it unattended on sites where a wrong action costs you something. Purchases, new
+      accounts and CAPTCHAs are yours to decide and do.</p>
+    <label for="permissionMode">Default mode for the sidebar</label>
+    <select id="permissionMode">
+      <option value="confirm_each">Ask before acting on each site</option>
+      <option value="plan_first">Approve a plan first</option>
+      <option value="no_prompts">Act without asking (risky)</option>
+    </select>
+    <label class="check"><input id="javascriptToolEnabled" type="checkbox"> Allow the JavaScript tool</label>
+    <div class="warning">JavaScript run by the agent can do anything the page can: read its data,
+      including secrets shown or stored there, and act as you. Filtering of the results is
+      incomplete. Turn this off if you do not need it.</div>
+    <label class="check"><input id="bridgeSkipPermissions" type="checkbox"> Let remote control act without permission prompts</label>
+    <div class="warning"><strong>Dangerous.</strong> Remote clients, and any page that manipulates
+      them, could then read, click, type and run scripts on almost any site you are signed in to
+      without you being asked. "Always ask" sites, blocked sites, approved-plan limits and starting
+      shortcuts are still protected. A remote client cannot turn this on.</div>
+    <label class="check"><input id="notificationsEnabled" type="checkbox"> Show notifications when the agent finishes or needs you</label>
+    <p><span id="safety-status" role="status"></span></p>
+  </section>
+
+  <section id="permissions" class="card">
+    <h2>Site permissions</h2>
+    <p class="muted">Standing decisions made with "Always allow". An allow applies only to where it
+      was given (sidebar or remote control), to that kind of action, and to <code>https:</code> or
+      <code>http:</code> as it was. Running JavaScript, saving downloads and starting shortcuts always ask,
+      unless you approved a plan or turned prompts off.</p>
+    <ul id="grant-list" class="items"></ul>
+    <div class="row"><button id="revoke-all" type="button" class="danger">Revoke all</button></div>
+  </section>
+
+  <section id="blocklist" class="card">
+    <h2>Block list</h2>
+    <p class="muted">One host per line; subdomains are included. Checks happen on this computer, on
+      the address of the tab itself, not on frames or other things a page loads. Cloud metadata and
+      link-local addresses are always blocked.</p>
+    <form data-form="blocklist">
+      <label for="blocked">Blocked: the agent may not use these</label>
+      <textarea id="blocked" rows="8" spellcheck="false"></textarea>
+      <label for="alwaysAsk">Always ask: every action needs your approval, even without prompts</label>
+      <textarea id="alwaysAsk" rows="10" spellcheck="false"></textarea>
+      <p class="muted">The default lists are a starting point and cannot cover every bank or
+        sensitive service. Add your own.</p>
+      <div class="row"><button class="primary" type="submit">Save</button>
+        <button id="reset-blocklist" type="button">Restore defaults</button>
+        <span data-status role="status"></span></div>
+    </form>
+    <div id="managed" hidden>
+      <h2>Set by your administrator</h2>
+      <pre id="managed-list" class="untrusted"></pre>
+    </div>
+  </section>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

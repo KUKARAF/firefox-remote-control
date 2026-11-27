@@ -1,0 +1,12 @@
+# Third-party proprietary reference material: never commit
+*.crx
+
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+web-ext-artifacts/
+*.xpi
+.env
+*.log

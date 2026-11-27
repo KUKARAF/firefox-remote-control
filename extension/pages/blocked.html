@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Page blocked for the agent</title>
+  <link rel="stylesheet" href="common.css">
+</head>
+<body>
+  <main class="card">
+    <h1>This page was blocked</h1>
+    <p>The browser agent reached an address on your block list, so the page was replaced and its
+      content was not passed on.</p>
+    <pre id="url" class="untrusted" hidden></pre>
+    <p class="muted">To visit the site yourself, open it in a tab outside the agent's tab group.
+      You can edit the block list in the extension's settings.</p>
+    <p><a href="../options/options.html#blocklist" target="_blank">Open settings</a></p>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

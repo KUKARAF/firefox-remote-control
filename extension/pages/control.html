@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Remote Control for Firefox</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="control.css">
+</head>
+<body>
+  <main>
+    <button id="stop" type="button" class="danger">Stop all agents and remote control</button>
+    <button id="sidebar" type="button">Show or hide the sidebar</button>
+    <p id="state" role="status" class="muted"></p>
+    <p><a href="../options/options.html#bridge" target="_blank">Settings and reconnect</a></p>
+  </main>
+  <script type="module" src="control.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Agent permission request</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="permission.css">
+</head>
+<body>
+  <main>
+    <p id="status">Loading the request…</p>
+    <div id="card" hidden>
+      <p id="origin" class="muted"></p>
+      <h1 id="heading"></h1>
+      <section id="site" class="card">
+        <div id="host" class="host untrusted"></div>
+        <pre id="url" class="untrusted"></pre>
+        <div id="idn" class="warning" hidden>This address uses international characters
+          (shown here in their <code>xn--</code> form). It may imitate another site.</div>
+        <div id="sensitive" class="warning" hidden></div>
+      </section>
+      <section id="preview"></section>
+      <p class="muted">Allow this only if it matches what you asked for. Text on web pages can try
+        to steer the agent. Check payments, messages, account changes and deletions with care.
+        <a href="../options/options.html#permissions" target="_blank">Settings</a></p>
+    </div>
+  </main>
+  <footer id="actions" hidden>
+    <button id="deny" type="button">Deny <kbd>Esc</kbd></button>
+    <span id="countdown" class="muted"></span>
+    <button id="always" type="button" tabindex="-1" disabled hidden>Always allow this on this site</button>
+    <button id="once" type="button" class="primary" disabled tabindex="-1">Allow once</button>
+  </footer>
+  <script type="module" src="permission.js"></script>
+</body>
+</html>

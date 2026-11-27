@@ -1,0 +1,722 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "name": "computer",
+      "description": "Look at and operate a browser tab: take screenshots, click, type, press keys, scroll, drag, hover, wait and zoom. Coordinates are pixels of the most recent screenshot of that tab. Input is simulated with DOM events, so a few sites may ignore it.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Operation to perform.",
+            "enum": [
+              "left_click",
+              "right_click",
+              "double_click",
+              "triple_click",
+              "type",
+              "screenshot",
+              "wait",
+              "scroll",
+              "key",
+              "left_click_drag",
+              "zoom",
+              "scroll_to",
+              "hover"
+            ]
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "coordinate": {
+            "type": "array",
+            "description": "[x, y] target. For left_click_drag this is the end point.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "start_coordinate": {
+            "type": "array",
+            "description": "[x, y] start point for left_click_drag.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "text": {
+            "type": "string",
+            "description": "Text for 'type', or space-separated keys and '+' chords for 'key'."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Seconds to wait, above 0 and at most 10.",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "scroll_direction": {
+            "type": "string",
+            "description": "Scroll direction (default down).",
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right"
+            ]
+          },
+          "scroll_amount": {
+            "type": "number",
+            "description": "Scroll ticks, 1-10 (default 3).",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "region": {
+            "type": "array",
+            "description": "[x0, y0, x1, y1] area for zoom.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "repeat": {
+            "type": "integer",
+            "description": "Times to repeat the key sequence, 1-100.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "ref": {
+            "type": "string",
+            "description": "Element reference such as ref_3, used instead of coordinate; required for scroll_to."
+          },
+          "modifiers": {
+            "type": "string",
+            "description": "Modifier keys for clicks joined with '+', e.g. ctrl+shift."
+          },
+          "expected_origin": {
+            "type": "string",
+            "description": "If set, 'type' is refused unless the tab has this origin."
+          }
+        },
+        "required": [
+          "action",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "navigate",
+      "description": "Load a URL in a tab, or move through its history with 'back' or 'forward'.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL, 'back' or 'forward'. https:// is added when no http(s) scheme is given."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Leave the page even if it warns about unsaved changes."
+          }
+        },
+        "required": [
+          "url",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "read_page",
+      "description": "Return an accessibility-style tree of the page with element references.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "filter": {
+            "type": "string",
+            "description": "'interactive' limits output to visible interactive elements.",
+            "enum": [
+              "interactive",
+              "all"
+            ]
+          },
+          "depth": {
+            "type": "number",
+            "description": "Maximum tree depth (default 15)."
+          },
+          "ref_id": {
+            "type": "string",
+            "description": "Only return the subtree under this reference."
+          },
+          "max_chars": {
+            "type": "number",
+            "description": "Output limit (default 50000)."
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "find",
+      "description": "Search the page for elements matching a plain-language description.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What to look for."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          }
+        },
+        "required": [
+          "query",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "form_input",
+      "description": "Set the value of a form control identified by reference.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "Element reference."
+          },
+          "value": {
+            "type": [
+              "string",
+              "boolean",
+              "number"
+            ],
+            "description": "New value; boolean for checkboxes."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          }
+        },
+        "required": [
+          "ref",
+          "value",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "get_page_text",
+      "description": "Return the main readable text of a page.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "max_chars": {
+            "type": "number",
+            "description": "Output limit (default 50000)."
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "description": "Evaluate JavaScript in the page and return the last expression's value. Refused on pages whose Content Security Policy forbids eval. May be disabled by the user.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Must be javascript_exec.",
+            "enum": [
+              "javascript_exec"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Code to run; top-level await is supported."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          }
+        },
+        "required": [
+          "action",
+          "text",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "description": "Return console messages captured from a tab.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "onlyErrors": {
+            "type": "boolean",
+            "description": "Only errors and uncaught exceptions."
+          },
+          "clear": {
+            "type": "boolean",
+            "description": "Empty the buffer after reading."
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Case-insensitive text the message must contain; separate alternatives with |. Not a regular expression."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum entries (default 75)."
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "read_network_requests",
+      "description": "Return network requests observed for a tab (URL, method and status only).",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "urlPattern": {
+            "type": "string",
+            "description": "Substring the URL must contain."
+          },
+          "clear": {
+            "type": "boolean",
+            "description": "Empty the buffer after reading."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum entries (default 75)."
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "resize_window",
+      "description": "Resize the window that holds a tab.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "description": "Width in pixels, at most 7680."
+          },
+          "height": {
+            "type": "number",
+            "description": "Height in pixels, at most 4320."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "gif_creator",
+      "description": "Record browser actions in the tab group and export them as an animated GIF.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Recorder command.",
+            "enum": [
+              "start_recording",
+              "stop_recording",
+              "export",
+              "clear"
+            ]
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "coordinate": {
+            "type": "array",
+            "description": "Viewport point to drop the exported GIF onto.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "download": {
+            "type": "boolean",
+            "description": "Save the exported GIF to the downloads folder."
+          },
+          "filename": {
+            "type": "string",
+            "description": "Output file name."
+          },
+          "options": {
+            "type": "object",
+            "description": "Overlay options for export.",
+            "properties": {
+              "showClickIndicators": {
+                "type": "boolean"
+              },
+              "showDragPaths": {
+                "type": "boolean"
+              },
+              "showActionLabels": {
+                "type": "boolean"
+              },
+              "showProgressBar": {
+                "type": "boolean"
+              },
+              "showWatermark": {
+                "type": "boolean"
+              },
+              "quality": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              }
+            }
+          }
+        },
+        "required": [
+          "action",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "upload_image",
+      "description": "Put a previously captured or attached image into a file input or drop zone.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "imageId": {
+            "type": "string",
+            "description": "ID of a screenshot or attached image."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Target element reference (give this or coordinate)."
+          },
+          "coordinate": {
+            "type": "array",
+            "description": "Target point in screenshot pixels (give this or ref).",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "filename": {
+            "type": "string",
+            "description": "File name (default image.png)."
+          }
+        },
+        "required": [
+          "imageId",
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "file_upload",
+      "description": "Set files on a file input. File bytes must be supplied inline; local paths are never read.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "File input reference."
+          },
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          },
+          "files": {
+            "type": "array",
+            "description": "Files to upload.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "string",
+                  "description": "Base64 content."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "File name."
+                },
+                "mimeType": {
+                  "type": "string",
+                  "description": "MIME type."
+                }
+              },
+              "required": [
+                "data",
+                "name"
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ref",
+          "tabId",
+          "files"
+        ]
+      }
+    },
+    {
+      "name": "browser_batch",
+      "description": "Run several browser tool calls in order, stopping at the first failure. Batches cannot be nested.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "description": "Calls to run.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Tool name."
+                },
+                "input": {
+                  "type": "object",
+                  "description": "Tool arguments."
+                }
+              },
+              "required": [
+                "name",
+                "input"
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "actions"
+        ]
+      }
+    },
+    {
+      "name": "update_plan",
+      "description": "Show the user a plan listing the sites you will use and your steps, and ask for approval.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "description": "Host names you expect to visit.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approach": {
+            "type": "array",
+            "description": "Short steps, ideally 3 to 7.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "domains",
+          "approach"
+        ]
+      }
+    },
+    {
+      "name": "tabs_context",
+      "description": "List the tabs in the agent's tab group. Call this first to learn tab IDs.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "createIfEmpty": {
+            "type": "boolean",
+            "description": "Create the tab group if none exists."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "tabs_create",
+      "description": "Open a new blank tab in the agent's tab group.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "tabs_close",
+      "description": "Close a tab that belongs to the agent's tab group.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of a tab inside the agent's tab group. Get IDs from tabs_context."
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "shortcuts_list",
+      "description": "List the user's saved shortcuts.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "shortcuts_execute",
+      "description": "Start a saved shortcut. The user must confirm it.",
+      "surfaces": [
+        "chat",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shortcutId": {
+            "type": "string",
+            "description": "Shortcut ID."
+          },
+          "command": {
+            "type": "string",
+            "description": "Slash command name."
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

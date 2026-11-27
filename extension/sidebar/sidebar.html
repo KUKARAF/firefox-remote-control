@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Remote Control</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <header>
+    <select id="model" aria-label="Model" title="Model"></select>
+    <button type="button" id="new-chat" title="Start a new chat">New chat</button>
+    <button type="button" id="open-manage" title="Shortcuts, schedules and recording">Shortcuts</button>
+    <button type="button" id="open-options" title="Settings">Options</button>
+  </header>
+
+  <div id="banners">
+    <div class="banner" id="banner-host" hidden>
+      <span>The extension is not allowed to access websites, so browser tools will fail.</span>
+      <button type="button" id="grant-host">Allow access</button>
+    </div>
+    <div class="banner" id="banner-config" hidden>
+      <span>Set your LiteLLM address (https, or http on this computer) to start.</span>
+      <button type="button" id="configure">Open options</button>
+    </div>
+    <div class="banner error" id="banner-error" hidden>
+      <span id="error-text" role="alert"></span>
+      <button type="button" id="dismiss-error">Dismiss</button>
+    </div>
+  </div>
+
+  <main id="messages" aria-live="polite">
+    <p id="empty">Ask a question, or describe a task to do in the current tab. Type / for commands.</p>
+  </main>
+
+  <section id="consent" class="overlay" hidden aria-labelledby="consent-title">
+    <div class="card">
+      <h2 id="consent-title">Before the agent controls your browser</h2>
+      <p>The agent can read pages, click, type and navigate in the tabs of its own tab group, using the sites you are signed in to.</p>
+      <ul>
+        <li>Page text, screenshots, tab titles and addresses, and your messages are sent to the LiteLLM server you configure, and on to the model provider behind it.</li>
+        <li>Models make mistakes, and web pages can contain text meant to mislead them. Review permission requests and watch what the agent does.</li>
+        <li>Avoid using it on pages with very sensitive data. You can stop it at any time.</li>
+      </ul>
+      <button type="button" id="accept-consent" class="primary">I understand, continue</button>
+    </div>
+  </section>
+
+  <div id="lightbox" class="overlay" hidden><img id="lightbox-image" alt="Screenshot, enlarged"></div>
+
+  <section id="skip-warning" class="overlay" hidden aria-labelledby="skip-title">
+    <div class="card danger">
+      <h2 id="skip-title">Act without asking?</h2>
+      <p>The agent will click, type, navigate and run scripts without asking you first. A malicious page could steer it into sending your data elsewhere or acting on your accounts.</p>
+      <p>Use this only for tasks and sites you trust, and keep watching. Some protected sites still ask.</p>
+      <div class="actions">
+        <button type="button" id="skip-cancel">Keep asking</button>
+        <button type="button" id="skip-confirm" class="dangerous">Turn off prompts</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="shortcut-dialog" class="overlay" hidden aria-labelledby="shortcut-title">
+    <form class="card" id="shortcut-form">
+      <h2 id="shortcut-title">Save as shortcut</h2>
+      <label>Command name <input id="shortcut-command" maxlength="64" pattern="[A-Za-z0-9_\-]*" placeholder="daily-report"></label>
+      <label>Prompt <textarea id="shortcut-prompt" rows="6" required></textarea></label>
+      <p id="shortcut-error" class="problem" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="shortcut-more" class="link">More options…</button>
+        <button type="button" id="shortcut-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="prompt" tabindex="-1" hidden aria-label="Permission request"></section>
+
+  <footer>
+    <div id="status" hidden><span class="spinner" aria-hidden="true"></span><span id="status-text"></span></div>
+    <ul id="slash-menu" role="listbox" hidden></ul>
+    <div id="composer">
+      <div id="previews"></div>
+      <textarea id="input" rows="2" placeholder="Message the agent (/ for commands)" aria-label="Message"></textarea>
+      <div class="row">
+        <button type="button" id="attach" title="Attach images">Image</button>
+        <button type="button" id="screenshot" title="Attach a screenshot of the current tab">Screenshot</button>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+        <span class="grow"></span>
+        <button type="button" id="stop" class="dangerous" hidden>Stop</button>
+        <button type="button" id="send" class="primary">Send</button>
+      </div>
+    </div>
+    <div class="row meta">
+      <select id="mode" aria-label="Permission mode" title="Permission mode">
+        <option value="confirm_each">Ask before acting</option>
+        <option value="plan_first">Approve a plan first</option>
+        <option value="no_prompts">Act without asking</option>
+      </select>
+      <span class="grow"></span>
+      <button type="button" id="context" class="link" hidden title="Context used. Click to compact the conversation."></button>
+    </div>
+  </footer>
+  <script type="module" src="sidebar.js"></script>
+</body>
+</html>

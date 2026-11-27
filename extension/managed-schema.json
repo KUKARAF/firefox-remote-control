@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Remote Control for Firefox managed policy",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "blockedUrlPatterns": {
+      "title": "Blocked URL patterns",
+      "description": "Pages the agent may not use. Matched against host name plus path, without scheme, port or query; '*' matches anything. A bare host name does not include its subdomains (add '*.example.com' for those).",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

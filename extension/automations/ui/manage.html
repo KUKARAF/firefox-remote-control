@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automations</title>
+  <link rel="stylesheet" href="manage.css">
+</head>
+<body>
+  <header>
+    <h1>Automations</h1>
+    <nav>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="#tasks">Scheduled tasks</a>
+      <a href="#logs">Run logs</a>
+      <a href="#record">Record workflow</a>
+    </nav>
+  </header>
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <main>
+    <section id="view-shortcuts" hidden>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search shortcuts" aria-label="Search shortcuts">
+        <button id="new-shortcut" class="primary">New shortcut</button>
+        <button id="export">Export</button>
+        <label class="button">Import<input id="import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <ul id="shortcut-list" class="cards"></ul>
+    </section>
+
+    <section id="view-edit" hidden>
+      <h2 id="edit-heading">New shortcut</h2>
+      <form id="editor" novalidate>
+        <label>Name<input name="title" maxlength="120"></label>
+        <label>Command (used as /command)<input name="command" maxlength="64" spellcheck="false"></label>
+        <label>Prompt<textarea name="prompt" rows="12" required></textarea></label>
+        <label>Start URL (optional)<input name="url" type="url" placeholder="https://"></label>
+        <label>Model (optional; empty uses the default)<input name="model" spellcheck="false"></label>
+        <fieldset>
+          <legend>Schedule</legend>
+          <label>Repeat
+            <select name="repeatType">
+              <option value="none">Not scheduled</option>
+              <option value="once">Once</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="annually">Annually</option>
+            </select>
+          </label>
+          <label data-for="once">Date<input name="specificDate" type="date"></label>
+          <label data-for="once daily weekly monthly annually">Time (local)<input name="specificTime" type="time"></label>
+          <label data-for="weekly">Day of week
+            <select name="dayOfWeek">
+              <option value="1">Monday</option><option value="2">Tuesday</option>
+              <option value="3">Wednesday</option><option value="4">Thursday</option>
+              <option value="5">Friday</option><option value="6">Saturday</option>
+              <option value="0">Sunday</option>
+            </select>
+          </label>
+          <label data-for="monthly">Day of month (short months use their last day)
+            <input name="dayOfMonth" type="number" min="1" max="31"></label>
+          <label data-for="annually">Month and day, as M-D (for example 3-15)
+            <input name="monthAndDay" pattern="\d{1,2}-\d{1,2}"></label>
+          <label class="check" data-for="once daily weekly monthly annually">
+            <input name="enabled" type="checkbox" checked> Schedule enabled</label>
+          <p class="hint" data-for="once daily weekly monthly annually">Tasks only run while Firefox is open.</p>
+        </fieldset>
+        <label class="check danger"><input name="skipPermissions" type="checkbox">
+          Run this shortcut without permission prompts</label>
+        <p class="hint">Leave this off unless you fully trust the prompt and every page it visits.
+          A web page could try to steer the agent into unwanted actions.</p>
+        <div class="toolbar">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" id="cancel-edit">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-tasks" hidden>
+      <div class="toolbar"><button id="new-task" class="primary">New scheduled task</button></div>
+      <p class="hint">Tasks only run while Firefox is open. Missed runs are logged and not replayed.</p>
+      <ul id="task-list" class="cards"></ul>
+    </section>
+
+    <section id="view-logs" hidden>
+      <div class="toolbar">
+        <label>Task <select id="log-filter"></select></label>
+        <button id="export-logs">Export</button>
+        <button id="clear-logs" class="danger">Clear</button>
+      </div>
+      <ul id="log-list" class="cards"></ul>
+    </section>
+
+    <section id="view-record" hidden>
+      <p class="hint">Show the agent a task once. Clicks, navigation and typed text are recorded on
+        the chosen tab and tabs opened from it. Passwords, payment details and one-time codes are
+        not recorded. Other text you type is, so check the steps before saving. Screenshots stay in
+        memory; if a model is configured, some are sent to your LiteLLM server to write the prompt.</p>
+      <div id="record-setup">
+        <label>Tab to record <select id="record-tab"></select></label>
+        <label>Or open this address <input id="record-url" type="url" placeholder="https://"></label>
+        <button id="record-start" class="primary">Start recording</button>
+      </div>
+      <div id="record-controls" hidden>
+        <p id="record-state"></p>
+        <div class="toolbar">
+          <button id="record-pause">Pause</button>
+          <button id="record-resume">Resume</button>
+          <button id="record-stop">Stop</button>
+          <button id="record-save" class="primary">Create shortcut</button>
+          <button id="record-discard" class="danger">Discard</button>
+        </div>
+        <form id="note-form" class="toolbar">
+          <input id="note" maxlength="1000" aria-label="Note" placeholder="Add a note explaining what you do next">
+          <button type="submit">Add note</button>
+        </form>
+        <p id="pending-note" class="hint"></p>
+        <ol id="step-list"></ol>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="manage.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+nav { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.items { list-style: none; padding: 0; margin: 0; }
+.items li { display: flex; gap: 12px; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--border); }
+#host-access { margin-bottom: 16px; }

@@ -1,0 +1,81 @@
+{
+  "manifest_version": 2,
+  "name": "Remote Control for Firefox",
+  "version": "0.1.0",
+  "description": "AI browser agent: a sidebar chat through your own LiteLLM proxy, plus remote control from MCP clients. The agent works only in its own tab group.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-remote-control@kukaraf.github.io",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent", "browsingActivity", "personalCommunications"]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "background": {
+    "page": "background/background.html",
+    "persistent": true
+  },
+  "browser_action": {
+    "default_title": "Remote Control for Firefox",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "pages/control.html"
+  },
+  "sidebar_action": {
+    "default_panel": "sidebar/sidebar.html",
+    "default_title": "Remote Control",
+    "default_icon": "icons/icon.svg",
+    "open_at_install": false
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_sidebar_action": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Show or hide the Remote Control sidebar"
+    }
+  },
+  "permissions": [
+    "<all_urls>",
+    "tabs",
+    "tabGroups",
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "webNavigation",
+    "webRequest",
+    "webRequestBlocking",
+    "downloads",
+    "alarms",
+    "notifications"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/sensitive-rules.js", "content/a11y-tree.js", "content/page-actions.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/console-relay.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/indicator.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": "script-src 'self'; object-src 'self';"
+}
